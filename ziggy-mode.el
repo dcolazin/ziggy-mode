@@ -30,8 +30,8 @@
 ;;
 ;;; Commentary:
 ;; This major mode uses tree-sitter for font-lock, indentation and so on.
-
-;;;; Code:
+;;
+;;; Code:
 
 (require 'treesit)
 (require 'reformatter)
@@ -75,10 +75,8 @@
   (treesit-font-lock-rules
    :feature 'boolean
    :language 'ziggy
-   '([
-      (true)
-      (false)
-      ] @font-lock-constant-face)
+   '([(true)
+      (false)] @font-lock-constant-face)
 
    :feature 'null
    :language 'ziggy
@@ -86,31 +84,21 @@
 
    :feature 'numeric
    :language 'ziggy
-   '([
-      (integer)
-      (float)
-      ] @font-lock-constant-face)
+   '((number) @font-lock-constant-face)
 
    :feature 'keyword
    :language 'ziggy
    '((struct_field
       key: (_) @font-lock-keyword-face))
 
-   :feature 'type
-   :language 'ziggy
-   '((struct
-      name: (_) @font-lock-type-face))
-
    :feature 'function
    :language 'ziggy
-   '((tag) @font-lock-function-call-face)
+   '((enum) @font-lock-function-call-face)
 
    :feature 'string
    :language 'ziggy
-   '([
-      (string)
-      (line_string) :*
-      ] @font-lock-string-face)
+   '([(string)
+      (line_string)] @font-lock-string-face)
 
    :feature 'comment
    :language 'ziggy
@@ -130,18 +118,7 @@
 
    :feature 'bracket
    :language 'ziggy
-   '([
-      "["
-      "]"
-      "{"
-      "}"
-      "("
-      ")"
-      ] @font-lock-bracket-face)
-
-   :feature 'top-comment
-   :language 'ziggy
-   '((top_comment) @font-lock-comment-face))
+   '(["[" "]" "{" "}" "(" ")"] @font-lock-bracket-face))
   "Tree-sitter font-lock settings.")
 
 (defvar ziggy-schema--treesit-font-lock-setting
@@ -149,39 +126,28 @@
    :feature 'keyword
    :language 'ziggy-schema
    '((struct_field
+      key: (_) @font-lock-keyword-face)
+     (union_field
       key: (_) @font-lock-keyword-face))
-
-   :feature 'function
-   :language 'ziggy-schema
-   '((tag_name) @font-lock-function-call-face)
-
-   :feature 'builtin-keywords
-   :language 'ziggy-schema
-   '([
-      "unknown"
-      "any"
-      "struct"
-      "root"
-      "enum"
-      "map"
-      ] @font-lock-keyword-face)
 
    :feature 'type
    :language 'ziggy-schema
-   '((identifier) @font-lock-type-face)
+   '((struct name: (_) @font-lock-type-face)
+     (union name: (_) @font-lock-type-face)
+     (identifier) @font-lock-type-face)
+
+   :feature 'builtin-keywords
+   :language 'ziggy-schema
+   '(["struct" "union" "$"] @font-lock-keyword-face)
 
    :feature 'type-builtin
    :language 'ziggy-schema
-   '("?" @font-lock-type-face)
+   '(["?" "[]" "{:}" "{}"] @font-lock-type-face)
 
    :feature 'constant
    :language 'ziggy-schema
-   '([
-      "bool"
-      "bytes"
-      "int"
-      "float"
-      ] @font-lock-constant-face)
+   '(["bool" "bytes" "int" "float" "any"
+      "true" "false" "null"] @font-lock-constant-face)
 
    :feature 'comment
    :language 'ziggy-schema
@@ -195,18 +161,9 @@
    :language 'ziggy-schema
    '("," @font-lock-delimiter-face)
 
-   :feature 'misc
-   :language 'ziggy-schema
-   '("|" @font-lock-misc-punctuation-face)
-
    :feature 'bracket
    :language 'ziggy-schema
-   '([
-      "["
-      "]"
-      "{"
-      "}"
-      ] @font-lock-bracket-face))
+   '(["[" "]" "{" "}"] @font-lock-bracket-face))
   "Tree-sitter font-lock settings.")
 
 ;;;###autoload
@@ -218,8 +175,8 @@
   (when (treesit-ready-p 'ziggy)
     (treesit-parser-create 'ziggy)
     (setq-local treesit-font-lock-feature-list
-                '((comment error top-comment function)
-                  (string keyword type)
+                '((comment error function)
+                  (string keyword)
                   (null boolean numeric escape)
                   (delimiter bracket)))
     (setq-local treesit-font-lock-settings ziggy--treesit-font-lock-setting)
@@ -234,10 +191,10 @@
   (when (treesit-ready-p 'ziggy-schema)
     (treesit-parser-create 'ziggy-schema)
     (setq-local treesit-font-lock-feature-list
-                '((comment error function)
-                  (builtin-keywords constant type-builtin)
-                  (type keyword)
-                  (delimiter bracket misc)))
+                '((comment error)
+                  (type builtin-keywords constant type-builtin)
+                  (keyword)
+                  (delimiter bracket)))
     (setq-local treesit-font-lock-settings ziggy-schema--treesit-font-lock-setting)
     (treesit-major-mode-setup)))
 
